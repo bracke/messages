@@ -180,8 +180,9 @@ Messages.Runtime.Render_Into (Runtime, "en", "welcome", Args, Buffer, Last, Stat
 alr test
 ```
 
-`alr test` builds and runs the AUnit suite (`messages/tests`, 152 tests) and the
-ICU/CLDR message-rendering conformance harness (`messages/conformance`). Worked
+`alr test` builds and runs the AUnit suite (`messages/tests`) and the
+ICU/CLDR message-rendering conformance harness (`messages/conformance`),
+through `check_messages`; its output goes to `alire/alr_test_local.log`. Worked
 examples live in `messages/examples` (run from the crate root, e.g.
 `./examples/bin/basic_render`) and render benchmarks in `messages/benchmarks`.
 
