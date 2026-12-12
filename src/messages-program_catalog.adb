@@ -1,6 +1,5 @@
 with Ada.Strings.Unbounded;
 
-with Messages.Arguments;
 with Messages.Program_Locale;
 with Messages.Result;
 with Messages.Runtime;
@@ -28,8 +27,13 @@ package body Messages.Program_Catalog is
    end Language;
 
    function Text (Key : String) return String is
-      use type Messages.Result.Render_Status;
       Args : Messages.Arguments.Arguments;
+   begin
+      return Text (Key, Args);
+   end Text;
+
+   function Text (Key : String; Arguments : Messages.Arguments.Arguments) return String is
+      use type Messages.Result.Render_Status;
    begin
       Ensure_Initialized;
 
@@ -39,7 +43,7 @@ package body Messages.Program_Catalog is
              (Item      => Catalog,
               Locale    => To_String (Locale),
               Key       => Key,
-              Arguments => Args);
+              Arguments => Arguments);
       begin
          if Result.Status = Messages.Result.Success then
             return Messages.Result.Output_Text (Result.Text);

@@ -1,3 +1,5 @@
+with Messages.Arguments;
+
 --  A program's own message catalogue, rendered in the user's language.
 --
 --  What every program that ships a catalogue wrote for itself, byte for byte
@@ -21,6 +23,14 @@ package Messages.Program_Catalog is
    --  @param Key A catalogue key, such as "app.name".
    --  @return The rendered text, or Key itself when the catalogue has none.
    function Text (Key : String) return String;
+
+   --  The localized text for a catalogue Key, its placeholders filled from
+   --  Arguments: "Could not start {app}" with app set.
+   --
+   --  @param Key A catalogue key, such as "launch.failed".
+   --  @param Arguments The placeholders' values.
+   --  @return The rendered text, or Key itself when the catalogue has none.
+   function Text (Key : String; Arguments : Messages.Arguments.Arguments) return String;
 
    --  The language the catalogue renders in (initializing it if need be).
    --
