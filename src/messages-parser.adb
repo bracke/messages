@@ -352,24 +352,6 @@ package body Messages.Parser is
         new Messages.AST.Node'
           (Kind         => Messages.AST.Text,
            Text         => Null_Unbounded_String,
-           Name         => Null_Unbounded_String,
-           Currency_Code => Null_Unbounded_String,
-           Plural_Offset => 0,
-           Plural_Zero => null,
-           One          => null,
-           Plural_Two  => null,
-           Plural_Few  => null,
-           Plural_Many => null,
-           Other        => null,
-           Plural_Exact => null,
-           Branches     => null,
-           Ord_Zero     => null,
-           Ord_One      => null,
-           Ord_Two      => null,
-           Ord_Few      => null,
-           Ord_Many     => null,
-           Ord_Other    => null,
-           Ord_Exact    => null,
            Next         => null);
    end Empty_Branch_AST;
 

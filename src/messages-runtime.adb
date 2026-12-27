@@ -368,7 +368,6 @@ package body Messages.Runtime is
    type Staged_Entry is record
       Locale : Unbounded_String;
       Key    : Unbounded_String;
-      Source : Unbounded_String;
       Line   : Natural := 0;
       Root   : Messages.AST.Node_Access := null;
    end record;
@@ -676,7 +675,6 @@ package body Messages.Runtime is
                                 (Staged_Entry'
                                    (Locale => Locale,
                                     Key    => Key,
-                                    Source => To_Unbounded_String (Value),
                                     Line   => Line_No,
                                     Root   => Root));
                            end;
@@ -689,21 +687,30 @@ package body Messages.Runtime is
       end loop;
    end Stage_Lines;
 
+   --  The entry that keeps Root's message, which it takes over: a message of
+   --  one text node as its text alone, the node released.
+   function Entry_Of (Root : Messages.AST.Node_Access) return Catalog_Entry is
+      Node   : Messages.AST.Node_Access := Root;
+      Result : Catalog_Entry;
+   begin
+      if Node /= null and then Node.Kind = Messages.AST.Text and then Node.Next = null then
+         Result.Plain := Node.Text;
+         Messages.AST.Free (Node);
+      else
+         Result.Root := Node;
+      end if;
+      return Result;
+   end Entry_Of;
+
    --  Append one committed entry to the runtime and index it.
    procedure Commit_Append
      (Item   : in out Runtime;
       Locale : Unbounded_String;
       Key    : Unbounded_String;
-      Source : Unbounded_String;
       Root   : Messages.AST.Node_Access)
    is
    begin
-      Item.Catalog.Append
-        (Catalog_Entry'
-           (Locale      => Locale,
-            Message_Key => Key,
-            Source      => Source,
-            Root        => Root));
+      Item.Catalog.Append (Entry_Of (Root));
       Item.Index.Insert
         (Composite (To_String (Locale), To_String (Key)),
          Item.Catalog.Last_Index);
@@ -713,7 +720,6 @@ package body Messages.Runtime is
    procedure Commit_Override
      (Item  : in out Runtime;
       Idx   : Natural;
-      Source : Unbounded_String;
       Root  : Messages.AST.Node_Access)
    is
       Existing : Catalog_Entry := Item.Catalog.Element (Idx);
@@ -721,9 +727,7 @@ package body Messages.Runtime is
       if Existing.Root /= null then
          Messages.AST.Free (Existing.Root);
       end if;
-      Existing.Source := Source;
-      Existing.Root := Root;
-      Item.Catalog.Replace_Element (Idx, Existing);
+      Item.Catalog.Replace_Element (Idx, Entry_Of (Root));
    end Commit_Override;
 
    --  Apply staged entries to the runtime under Policy. Transactional for
@@ -776,7 +780,7 @@ package body Messages.Runtime is
          begin
             case Policy is
                when Reject_Duplicates =>
-                  Commit_Append (Item, E.Locale, E.Key, E.Source, E.Root);
+                  Commit_Append (Item, E.Locale, E.Key, E.Root);
                   Added := Added + 1;
                   E.Root := null;
 
@@ -786,7 +790,7 @@ package body Messages.Runtime is
                      E.Root := null;
                      Ignored := Ignored + 1;
                   else
-                     Commit_Append (Item, E.Locale, E.Key, E.Source, E.Root);
+                     Commit_Append (Item, E.Locale, E.Key, E.Root);
                      Added := Added + 1;
                      E.Root := null;
                   end if;
@@ -794,10 +798,10 @@ package body Messages.Runtime is
                when Override_Previous =>
                   if Exists then
                      Commit_Override
-                       (Item, Item.Index.Element (Comp), E.Source, E.Root);
+                       (Item, Item.Index.Element (Comp), E.Root);
                      Replaced := Replaced + 1;
                   else
-                     Commit_Append (Item, E.Locale, E.Key, E.Source, E.Root);
+                     Commit_Append (Item, E.Locale, E.Key, E.Root);
                      Added := Added + 1;
                   end if;
                   E.Root := null;
@@ -1976,6 +1980,20 @@ package body Messages.Runtime is
    --  Rendering, resolution, and bounded rendering.
    ---------------------------------------------------------------------------
 
+   --  The message From keeps, to render: its AST, or Whole made its one text
+   --  node. Whole is the caller's own, so renders may run side by side.
+   function Root_Of
+     (From  : Catalog_Entry;
+      Whole : not null Messages.AST.Node_Access)
+      return Messages.AST.Node_Access is
+   begin
+      if From.Root /= null or else Length (From.Plain) = 0 then
+         return From.Root;
+      end if;
+      Whole.Text := From.Plain;
+      return Whole;
+   end Root_Of;
+
    function Render
      (Item      : Instance;
       Locale    : I18N.Locales.Locale_Id;
@@ -1985,6 +2003,8 @@ package body Messages.Runtime is
       Hit             : Boolean;
       Resolved_Locale : Unbounded_String;
       Idx             : Natural;
+      Found           : Catalog_Entry;
+      Whole           : aliased Messages.AST.Node (Messages.AST.Text);
    begin
       if not Item.Valid then
          return Messages.Result.Failure (Messages.Result.Execution_Error);
@@ -1993,13 +2013,14 @@ package body Messages.Runtime is
       Resolve_Entry (Item, Locale, Key, Hit, Resolved_Locale, Idx);
 
       if Hit then
+         Found := Item.Catalog.Element (Idx);
          --  An entry found along the requested locale's own chain formats in
          --  the requested locale -- ar-MA's Latin digits through an ar entry,
          --  pt-PT's plural rules through a pt one -- as ICU does; one reached
          --  only as the default locale's formats in its own.
          return
            Render_Compiled
-             (Root      => Item.Catalog.Element (Idx).Root,
+             (Root      => Root_Of (Found, Whole'Unchecked_Access),
               Arguments => Arguments,
               Locale    => Formatting_Locale (Locale, To_String (Resolved_Locale)));
       end if;
@@ -2084,12 +2105,13 @@ package body Messages.Runtime is
 
       declare
          Sink        : Bounded_Sink (Target'Length);
+         Whole       : aliased Messages.AST.Node (Messages.AST.Text);
          RStatus     : Messages.Result.Render_Status := Messages.Result.Success;
          Diagnostics : Messages.Diagnostics.Diagnostic_List;
       begin
          Messages.Observability.Emit (Messages.Observability.Message_Start, "");
          Render_Bounded
-           (Root        => Item.Catalog.Element (Idx).Root,
+           (Root        => Root_Of (Item.Catalog.Element (Idx), Whole'Unchecked_Access),
             Arguments   => Arguments,
             Sink        => Sink,
             Status      => RStatus,

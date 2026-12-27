@@ -53,24 +53,6 @@ package body Messages.AST is
            new Node'
              (Kind  => Messages.AST.Text,
               Text  => To_Unbounded_String (Text),
-              Name  => Null_Unbounded_String,
-              Currency_Code => Null_Unbounded_String,
-              Plural_Offset => 0,
-              Plural_Zero => null,
-              One    => null,
-              Plural_Two  => null,
-              Plural_Few  => null,
-              Plural_Many => null,
-              Other  => null,
-              Plural_Exact => null,
-              Branches => null,
-              Ord_Zero  => null,
-              Ord_One   => null,
-              Ord_Two   => null,
-              Ord_Few   => null,
-              Ord_Many  => null,
-              Ord_Other => null,
-              Ord_Exact => null,
               Next   => null));
    end Append_Text;
 
@@ -147,25 +129,7 @@ package body Messages.AST is
          Item =>
            new Node'
              (Kind  => Messages.AST.Variable,
-              Text  => Null_Unbounded_String,
               Name  => To_Unbounded_String (Name),
-              Currency_Code => Null_Unbounded_String,
-              Plural_Offset => 0,
-              Plural_Zero => null,
-              One    => null,
-              Plural_Two  => null,
-              Plural_Few  => null,
-              Plural_Many => null,
-              Other  => null,
-              Plural_Exact => null,
-              Branches => null,
-              Ord_Zero  => null,
-              Ord_One   => null,
-              Ord_Two   => null,
-              Ord_Few   => null,
-              Ord_Many  => null,
-              Ord_Other => null,
-              Ord_Exact => null,
               Next   => null));
    end Append_Variable;
 
@@ -188,25 +152,8 @@ package body Messages.AST is
          Item =>
            new Node'
              (Kind  => Messages.AST.Number,
-              Text  => Null_Unbounded_String,
               Name  => To_Unbounded_String (Name),
               Currency_Code => To_Unbounded_String (Style),
-              Plural_Offset => 0,
-              Plural_Zero => null,
-              One    => null,
-              Plural_Two  => null,
-              Plural_Few  => null,
-              Plural_Many => null,
-              Other  => null,
-              Plural_Exact => null,
-              Branches => null,
-              Ord_Zero  => null,
-              Ord_One   => null,
-              Ord_Two   => null,
-              Ord_Few   => null,
-              Ord_Many  => null,
-              Ord_Other => null,
-              Ord_Exact => null,
               Next   => null));
    end Append_Number;
 
@@ -229,25 +176,8 @@ package body Messages.AST is
          Item =>
            new Node'
              (Kind  => Messages.AST.Date_Format,
-              Text  => Null_Unbounded_String,
               Name  => To_Unbounded_String (Name),
               Currency_Code => To_Unbounded_String (Style),
-              Plural_Offset => 0,
-              Plural_Zero => null,
-              One    => null,
-              Plural_Two  => null,
-              Plural_Few  => null,
-              Plural_Many => null,
-              Other  => null,
-              Plural_Exact => null,
-              Branches => null,
-              Ord_Zero  => null,
-              Ord_One   => null,
-              Ord_Two   => null,
-              Ord_Few   => null,
-              Ord_Many  => null,
-              Ord_Other => null,
-              Ord_Exact => null,
               Next   => null));
    end Append_Date;
 
@@ -270,25 +200,8 @@ package body Messages.AST is
          Item =>
            new Node'
              (Kind  => Messages.AST.Time_Format,
-              Text  => Null_Unbounded_String,
               Name  => To_Unbounded_String (Name),
               Currency_Code => To_Unbounded_String (Style),
-              Plural_Offset => 0,
-              Plural_Zero => null,
-              One    => null,
-              Plural_Two  => null,
-              Plural_Few  => null,
-              Plural_Many => null,
-              Other  => null,
-              Plural_Exact => null,
-              Branches => null,
-              Ord_Zero  => null,
-              Ord_One   => null,
-              Ord_Two   => null,
-              Ord_Few   => null,
-              Ord_Many  => null,
-              Ord_Other => null,
-              Ord_Exact => null,
               Next   => null));
    end Append_Time;
 
@@ -312,25 +225,8 @@ package body Messages.AST is
          Item =>
            new Node'
              (Kind  => Messages.AST.Date_Time_Format,
-              Text  => Null_Unbounded_String,
               Name  => To_Unbounded_String (Name),
               Currency_Code => To_Unbounded_String (Style),
-              Plural_Offset => 0,
-              Plural_Zero => null,
-              One    => null,
-              Plural_Two  => null,
-              Plural_Few  => null,
-              Plural_Many => null,
-              Other  => null,
-              Plural_Exact => null,
-              Branches => null,
-              Ord_Zero  => null,
-              Ord_One   => null,
-              Ord_Two   => null,
-              Ord_Few   => null,
-              Ord_Many  => null,
-              Ord_Other => null,
-              Ord_Exact => null,
               Next   => null));
    end Append_Date_Time;
 
@@ -355,25 +251,8 @@ package body Messages.AST is
          Item =>
            new Node'
              (Kind  => Messages.AST.Currency,
-              Text  => Null_Unbounded_String,
               Name  => To_Unbounded_String (Name),
               Currency_Code => To_Unbounded_String (Currency_Code),
-              Plural_Offset => 0,
-              Plural_Zero => null,
-              One    => null,
-              Plural_Two  => null,
-              Plural_Few  => null,
-              Plural_Many => null,
-              Other  => null,
-              Plural_Exact => null,
-              Branches => null,
-              Ord_Zero  => null,
-              Ord_One   => null,
-              Ord_Two   => null,
-              Ord_Few   => null,
-              Ord_Many  => null,
-              Ord_Other => null,
-              Ord_Exact => null,
               Next   => null));
    end Append_Currency;
 
@@ -384,14 +263,13 @@ package body Messages.AST is
       Name   : String;
       Option : String := "")
    is
+      subtype Extra_Kind is Node_Kind range Duration_Format .. List_Format;
    begin
       pragma Assert (Name'Length > 0, "Formatted argument name must not be empty");
 
       if Name'Length = 0 then
          raise Constraint_Error with "Formatted argument name must not be empty";
-      elsif Kind not in Duration_Format | Byte_Size_Format | Unit_Format
-        | Relative_Time_Format | List_Format
-      then
+      elsif Kind not in Extra_Kind then
          raise Constraint_Error with "Invalid extra formatter node kind";
       end if;
 
@@ -400,26 +278,9 @@ package body Messages.AST is
          Tail => Tail,
          Item =>
            new Node'
-             (Kind  => Kind,
-              Text  => Null_Unbounded_String,
+             (Kind  => Extra_Kind (Kind),
               Name  => To_Unbounded_String (Name),
               Currency_Code => To_Unbounded_String (Option),
-              Plural_Offset => 0,
-              Plural_Zero => null,
-              One    => null,
-              Plural_Two  => null,
-              Plural_Few  => null,
-              Plural_Many => null,
-              Other  => null,
-              Plural_Exact => null,
-              Branches => null,
-              Ord_Zero  => null,
-              Ord_One   => null,
-              Ord_Two   => null,
-              Ord_Few   => null,
-              Ord_Many  => null,
-              Ord_Other => null,
-              Ord_Exact => null,
               Next   => null));
    end Append_Extra_Format;
 
@@ -449,9 +310,7 @@ package body Messages.AST is
       Item :=
         new Node'
           (Kind  => Messages.AST.Plural,
-           Text  => Null_Unbounded_String,
            Name  => To_Unbounded_String (Name),
-           Currency_Code => Null_Unbounded_String,
            Plural_Offset => Offset,
            Plural_Zero => Zero,
            One    => One,
@@ -460,14 +319,6 @@ package body Messages.AST is
            Plural_Many => Many,
            Other  => Other,
            Plural_Exact => Exact,
-           Branches => null,
-           Ord_Zero  => null,
-           Ord_One   => null,
-           Ord_Two   => null,
-           Ord_Few   => null,
-           Ord_Many  => null,
-           Ord_Other => null,
-           Ord_Exact => null,
            Next   => null);
 
       Zero := null;
@@ -501,25 +352,8 @@ package body Messages.AST is
       Item :=
         new Node'
           (Kind   => Messages.AST.Select_Node,
-           Text   => Null_Unbounded_String,
            Name   => To_Unbounded_String (Name),
-           Currency_Code => Null_Unbounded_String,
-           Plural_Offset => 0,
-           Plural_Zero => null,
-           One    => null,
-           Plural_Two  => null,
-           Plural_Few  => null,
-           Plural_Many => null,
-           Other  => null,
-           Plural_Exact => null,
            Branches => Branches,
-           Ord_Zero  => null,
-           Ord_One   => null,
-           Ord_Two   => null,
-           Ord_Few   => null,
-           Ord_Many  => null,
-           Ord_Other => null,
-           Ord_Exact => null,
            Next   => null);
 
       Branches := null;
@@ -553,18 +387,7 @@ package body Messages.AST is
       Item :=
         new Node'
           (Kind      => Messages.AST.SelectOrdinal,
-           Text      => Null_Unbounded_String,
            Name      => To_Unbounded_String (Name),
-           Currency_Code => Null_Unbounded_String,
-           Plural_Offset => 0,
-           Plural_Zero => null,
-           One       => null,
-           Plural_Two  => null,
-           Plural_Few  => null,
-           Plural_Many => null,
-           Other     => null,
-           Plural_Exact => null,
-           Branches  => null,
            Ord_Zero  => Zero,
            Ord_One   => One,
            Ord_Two   => Two,

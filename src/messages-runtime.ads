@@ -518,14 +518,13 @@ private
 
    use Ada.Strings.Unbounded;
 
-   --  A compiled catalog entry: the parsed and validated ICU message AST is
-   --  built once at load time (Root) and reused at render time. Source is kept
-   --  for diagnostics only and never re-parsed on the render hot path.
+   --  A compiled catalog entry, parsed and validated once at load time and
+   --  never re-parsed when rendered. A message that is text alone, as most of
+   --  a catalog's are, keeps only that text (Plain, Root null); any other its
+   --  ICU message AST (Root). Its locale and key are in the index.
    type Catalog_Entry is record
-      Locale      : Unbounded_String;
-      Message_Key : Unbounded_String;
-      Source      : Unbounded_String;
-      Root        : Messages.AST.Node_Access := null;
+      Plain : Unbounded_String;
+      Root  : Messages.AST.Node_Access := null;
    end record;
 
    package Catalog_Vectors is new Ada.Containers.Vectors

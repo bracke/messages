@@ -23,6 +23,9 @@ commits; each of those says in its own message what changed and why.
 
 ### Changed
 
+- A runtime keeps a message that is text alone as that text, without a
+  parse tree, and no longer keeps each message's locale, key and source a
+  second time. Rendering and every public answer are unchanged.
 - Date-time skeletons render as ICU joins a date and a time ("2/29/2024,
   21:30:07", Arabic "٢٩‏/٢‏/٢٠٢٤، ٢١:٣٠:٠٧") through i18n; the expectations and
   the ICU conformance fixture that pinned the old field-by-field form

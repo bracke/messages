@@ -272,6 +272,29 @@ package body Messages.Runtime.Tests.Features is
       Assert (Result.Entries_Added = 0, "Override of an existing key adds nothing");
       Assert (Rendered (Runtime, "en", "title", Args) = "Second",
               "Override_Previous replaces the prior entry");
+
+      --  A message of text alone is kept without a parse tree, one with an
+      --  argument with it: each replaced by the other, and rendered both ways.
+      Messages.Arguments.Set (Args, "name", "Ann");
+      Messages.Runtime.Load_Text
+        (Runtime, "tree", "en.title = ""Hi {name}, it''s # 1""" & ASCII.LF & "en.empty = """"" & ASCII.LF, Result,
+         Messages.Runtime.Override_Previous);
+      Assert (Rendered (Runtime, "en", "title", Args) = "Hi Ann, it's # 1", "text gives way to a pattern");
+      Assert (Rendered (Runtime, "en", "empty", Args) = "", "an empty message renders as nothing");
+      Messages.Runtime.Load_Text
+        (Runtime, "text", "en.title = ""It''s '{'plain'}' # 1""" & ASCII.LF, Result,
+         Messages.Runtime.Override_Previous);
+      Assert (Rendered (Runtime, "en", "title", Args) = "It's {plain} # 1",
+              "a pattern gives way to text, its quoting undone, got " & Rendered (Runtime, "en", "title", Args));
+      declare
+         Target : String (1 .. 8);
+         Last   : Natural;
+         Status : Messages.Result.Render_Status;
+      begin
+         Messages.Runtime.Render_Into (Runtime, "en", "title", Args, Target, Last, Status);
+         Assert (Status = Messages.Result.Buffer_Overflow and then Target (1 .. Last) = "It's {pl",
+                 "text alone fills a bounded target as far as it goes");
+      end;
    end Test_Override_Previous_Policy;
 
    ---------------------------------------------------------------------------

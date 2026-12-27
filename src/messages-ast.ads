@@ -21,7 +21,7 @@ private package Messages.AST is
       Select_Node,
       SelectOrdinal);
 
-   type Node;
+   type Node (Kind : Node_Kind);
    type Node_Access is access all Node;
 
    type Select_Branch;
@@ -51,28 +51,42 @@ private package Messages.AST is
    --  named branches, as their dispatch table. SelectOrdinal nodes use Name as
    --  the numeric selector argument and use Ord_* as branch AST roots. Next
    --  preserves source order at the current nesting level.
-   type Node is record
-      Kind  : Node_Kind;
-      Text  : Ada.Strings.Unbounded.Unbounded_String;
-      Name  : Ada.Strings.Unbounded.Unbounded_String;
-      Currency_Code : Ada.Strings.Unbounded.Unbounded_String;
-      Plural_Offset : Long_Long_Integer := 0;
-      Plural_Zero : Node_Access := null;
-      One    : Node_Access := null;
-      Plural_Two  : Node_Access := null;
-      Plural_Few  : Node_Access := null;
-      Plural_Many : Node_Access := null;
-      Other  : Node_Access := null;
-      Plural_Exact : Branch_Access := null;
-      Branches : Branch_Access := null;
-      Ord_Zero  : Node_Access := null;
-      Ord_One   : Node_Access := null;
-      Ord_Two   : Node_Access := null;
-      Ord_Few   : Node_Access := null;
-      Ord_Many  : Node_Access := null;
-      Ord_Other : Node_Access := null;
-      Ord_Exact : Branch_Access := null;
-      Next   : Node_Access := null;
+   --  A node holds the fields its kind uses and no others: a catalog's
+   --  messages come to tens of thousands of nodes, few of them plurals.
+   type Node (Kind : Node_Kind) is record
+      Next : Node_Access := null;
+      case Kind is
+         when Messages.AST.Text =>
+            Text : Ada.Strings.Unbounded.Unbounded_String;
+         when others =>
+            Name : Ada.Strings.Unbounded.Unbounded_String;
+            case Kind is
+               when Messages.AST.Text | Variable =>
+                  null;
+               when Number .. List_Format =>
+                  --  The currency's code, or the style or option of another.
+                  Currency_Code : Ada.Strings.Unbounded.Unbounded_String;
+               when Plural =>
+                  Plural_Offset : Long_Long_Integer := 0;
+                  Plural_Zero   : Node_Access := null;
+                  One           : Node_Access := null;
+                  Plural_Two    : Node_Access := null;
+                  Plural_Few    : Node_Access := null;
+                  Plural_Many   : Node_Access := null;
+                  Other         : Node_Access := null;
+                  Plural_Exact  : Branch_Access := null;
+               when Select_Node =>
+                  Branches : Branch_Access := null;
+               when SelectOrdinal =>
+                  Ord_Zero  : Node_Access := null;
+                  Ord_One   : Node_Access := null;
+                  Ord_Two   : Node_Access := null;
+                  Ord_Few   : Node_Access := null;
+                  Ord_Many  : Node_Access := null;
+                  Ord_Other : Node_Access := null;
+                  Ord_Exact : Branch_Access := null;
+            end case;
+      end case;
    end record;
 
    --  Append a named branch to a select branch list.
