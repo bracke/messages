@@ -21,4 +21,10 @@ i18n = { path = "../i18n" }
 
 [[actions]]
 type = "test"
-command = ["sh", "-c", "cd check_messages && alr -n build && ./bin/check_messages"]
+directory = "check_messages"
+command = ["alr", "-n", "build"]
+
+[[actions]]
+type = "test"
+directory = "check_messages"
+command = ["./bin/check_messages"]
