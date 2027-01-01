@@ -278,7 +278,7 @@ package body Messages.AST is
          Tail => Tail,
          Item =>
            new Node'
-             (Kind  => Extra_Kind (Kind),
+             (Kind  => Extra_Kind'(Kind),
               Name  => To_Unbounded_String (Name),
               Currency_Code => To_Unbounded_String (Option),
               Next   => null));
